@@ -12,5 +12,5 @@ target_link_libraries(device PRIVATE
 )
 
 target_compile_definitions(device PRIVATE
-    DEVICE_BOARD="${PICO_BOARD}"
+    DEVICE_BOARD="unknown"
 )

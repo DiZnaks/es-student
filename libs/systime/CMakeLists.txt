@@ -7,5 +7,5 @@ target_include_directories(systime PUBLIC
 )
 
 target_link_libraries(systime PRIVATE
-    pico_stdlib
+    pico_time
 )

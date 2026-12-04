@@ -1,83 +1,101 @@
 #include "stdio-text-protocol/stdio-text-protocol.h"
-
-#include <stdio.h>
 #include "pico/stdlib.h"
+#include <stdio.h>
 
-static char line[STDIO_TEXT_PROTOCOL_LINE_SIZE];
-static uint32_t line_len;
-static bool line_truncated;
-static command_t command;
-
-void stdio_text_protocol_init(void)
-{
-    line_len = 0;
-    line_truncated = false;
-    command.name = NULL;
-    command.argc = 0;
-    command.truncated = false;
-}
-
-// Деление строки на слова НА МЕСТЕ: пробелы -> '\0', указатели в line
-static void split_line(void)
-{
-    line[line_len] = '\0';
-    command.name = NULL;
-    command.argc = 0;
-    command.truncated = line_truncated;
-
-    bool in_word = false;
-    for (uint32_t i = 0; i <= line_len; i++) {
-        if (line[i] == ' ' || line[i] == '\0') {
-            line[i] = '\0';
-            in_word = false;
-        } else if (!in_word) {
-            in_word = true;
-            if (command.name == NULL) {
-                command.name = &line[i];
-            } else if (command.argc < STDIO_TEXT_PROTOCOL_MAX_ARGS) {
-                command.argv[command.argc++] = &line[i];
-            } else {
-                command.truncated = true;
-            }
-        }
-    }
-}
+static command_t pars;
+static char buf[STDIO_TEXT_PROTOCOL_LINE_SIZE];
+static uint end_ind = 0;
 
 const command_t *stdio_text_protocol_handle(void)
 {
     int c = getchar_timeout_us(0);
-    if (c == PICO_ERROR_TIMEOUT) {
+    if (c == PICO_ERROR_TIMEOUT)
         return NULL;
-    }
-
-    if (c == '\r' || c == '\n') {
-        putchar('\r');
-        putchar('\n');
-        if (line_len == 0) {
+    
+    if ((char)c == '\n' || (char)c == '\r') {
+        if (end_ind == 0) {
+            pars.truncated = false; // Сбрасываем флаг для пустой строки
             return NULL;
         }
-        split_line();
-        line_len = 0;
-        line_truncated = false;
-        return (command.name != NULL) ? &command : NULL;
+
+        buf[end_ind] = '\0';
+        putchar('\n');
+
+        // Запоминаем, было ли переполнение длины при вводе
+        bool input_truncated = pars.truncated; 
+
+        pars.name = NULL;
+        pars.argc = 0;
+        pars.truncated = input_truncated; // Восстанавливаем этот флаг для парсинга
+
+        uint start = 0;
+        uint stop  = end_ind;
+
+        // игнорируем пробелы в начале
+        while (start < stop && buf[start] == ' ') {
+            start++;
+        }
+
+        // игнорируем пробелы в конце
+        while (stop > start && buf[stop - 1] == ' ') {
+            stop--;
+        }
+
+        // если хвост был обрезан — нужно терминировать строку
+        if (stop < end_ind) {
+            buf[stop] = '\0';
+        }
+
+        if (start == stop) {
+            end_ind = 0;
+            pars.truncated = false; // Строка только из пробелов — это не ошибка
+            return NULL;
+        }
+
+        for (uint i = start; i < stop; i++) {
+            if (buf[i] == ' ') {
+                buf[i] = '\0';
+            } else if (i == start || buf[i - 1] == '\0') {
+                if (pars.name == NULL) {
+                    pars.name = &buf[i];
+                } else {
+                    if (pars.argc < STDIO_TEXT_PROTOCOL_MAX_ARGS) {
+                        pars.argv[pars.argc++] = &buf[i];
+                    } else {
+                        pars.truncated = true; // Переполнение по количеству аргументов
+                    }
+                }
+            }
+        }
+        
+        end_ind = 0; // Очищаем буфер для следующей команды
+        return (const command_t *)&pars;
     }
 
-    if (c == 0x08 || c == 0x7F) {
-        if (line_len > 0) {
-            line_len--;
-            line_truncated = false;
+    if (c == 0x08 || c == 0x7f) {
+        if (end_ind > 0) {
             printf("\b \b");
+            end_ind--;
+            pars.truncated = false; // Снимаем пометку о переполнении при удалении
         }
         return NULL;
     }
 
-    if (c >= 0x20 && c <= 0x7e) {
-        if (line_len < STDIO_TEXT_PROTOCOL_LINE_SIZE - 1) {
-            line[line_len++] = (char)c;
-            putchar(c);
-        } else {
-            line_truncated = true;
+    if (end_ind < STDIO_TEXT_PROTOCOL_LINE_SIZE - 1) {
+        if (end_ind == 0) {
+            pars.truncated = false; 
         }
+        
+        buf[end_ind++] = (char)c;
+        putchar(c);
+    } else {
+        pars.truncated = true; // Строка переполнена
     }
+
     return NULL;
+}
+
+
+void stdio_text_protocol_init(void) {
+    
 }
