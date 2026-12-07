@@ -1,0 +1,50 @@
+задание: 3.1.2
+проект: 311-adc
+устройство: 2e8a:000a
+серийный номер: 503558606AC6171F
+порт: COM9
+начало: 2026-12-07T18:33:36
+   0.000 --> 
+   0.560 --> help
+   0.562 <-- help
+   0.562 <-- help list of commands
+   0.562 <-- info device passport
+   0.562 <-- uptime time since reset
+   0.562 <-- pi_start calculate pi: pi_start [terms]
+   0.562 <-- pi result of calculate pi
+   0.562 <-- led_period set the blinking period
+   0.563 <-- led_enable switch the LED to the 'on' state.
+   0.563 <-- led_disable switch the LED to the 'off' state.
+   0.563 <-- led_blink switch the LED to the 'blinking' state.
+   0.563 <-- button the state of the button and the number of presses.
+   0.563 <-- profiling the results of the stopwatches
+   0.563 <-- profiling_reset reset the stopwatch results.
+   0.622 <-- get_voltage voltage on GP26, ADC input 0
+   0.622 <-- get_temp chip temperature, degrees Celsius
+   0.622 <-- tm_start start telemetry
+   0.622 <-- tm_stop stop telemetry
+   0.622 <-- charge_on enable capacitor charging
+   0.622 <-- charge_off disable capacitor charging
+   1.622 --> info
+   1.683 <-- info
+   1.684 <-- name: your-firmware-name
+   1.684 <-- version: 1.0.0
+   1.684 <-- project: 239-two-buttons
+   1.684 <-- repo: https://github.com/DiZnaks/es-student
+   1.684 <-- board: unknown
+   1.684 <-- serial: 503558606AC6171F
+   1.685 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.685 <-- pico-sdk: 2.3.0
+   2.675 --> get_temp
+   2.737 <-- get_temp
+   2.737 <-- temp: 25.3 C
+   3.729 --> get_temp
+   3.791 <-- get_temp
+   3.791 <-- temp: 26.7 C
+   4.785 --> get_temp
+   4.847 <-- get_temp
+   4.848 <-- temp: 26.2 C
+   5.840 --> get_voltage
+   5.903 <-- get_voltage
+   5.903 <-- voltage: 0.673 V
+итог: отправлено кадров 7, принято строк 36
